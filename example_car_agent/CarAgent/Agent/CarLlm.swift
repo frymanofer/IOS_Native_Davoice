@@ -213,7 +213,9 @@ final class CarLlm {
                 "safety": [
                     "neverAct": true,
                     "seatAsk": true,
+                    "levelAsk": true, // 2026-11-28 (I160): a level named but none said -> asks
                     "messages": [
+                        "whichLevel": JSON(BasicLanguage.message(language, "whichLevel") ?? (pt ? "Em qual nível você quer: baixo, médio ou alto?" : "What level would you like: low, medium or high?")),
                         "whichSeat": JSON(BasicLanguage.message(language, "whichSeat") ?? (pt ? "Qual banco: o seu, o do carona ou os dois?" : "Which seat: yours, the passenger's, or both?")),
                         "unsupported": JSON(notInDemoTexts[language] ?? BasicLanguage.message(language, "notInDemo") ?? notInDemoTexts["en"]!),
                     ],

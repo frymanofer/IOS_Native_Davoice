@@ -10,6 +10,8 @@ enum CarTools {
     // what the agent was given this turn: the handlers check copied titles against it
     private static var lastUserText = ""
     static func noteUserText(_ text: String) { lastUserText = text }
+    /// The text the agent was given this turn (the speech rewriter words the model's questions by it).
+    static func userText() -> String { lastUserText }
 
     private struct Outcome {
         let summary: String

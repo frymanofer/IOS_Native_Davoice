@@ -7,7 +7,7 @@ final class SharedFixturesTests: XCTestCase {
 
     func testFixturesAreTheReactNativeAppsCopies() throws {
         for name in ["follow_up.json", "state_answers.json", "car_dialogs.json", "media_query.json", "spoken_say.json", "basic_hints.json",
-                     "conversation_flow.json", "conversation_barge_in.json", "conversation_wake_phrase.json"] {
+                     "conversation_flow.json", "conversation_barge_in.json", "conversation_wake_phrase.json", "model_questions.json"] {
             guard let rn = TestSupport.rnFixture(name) else { continue }
             XCTAssertEqual(rn, try TestSupport.fixtureText(name), name)
         }
@@ -69,6 +69,15 @@ final class SharedFixturesTests: XCTestCase {
         let diffs = asList(try TestSupport.fixture("spoken_say.json")).map { asList($0) }.compactMap { c -> String? in
             let got = SpeechComposer.spokenSay(CarTurnAction(tool: str(c[1]), say: str(c[2]), merge: true, args: asObj(c[3])), str(c[0]))
             return got != c[4].string ? "\(str(c[0])) \(str(c[2])) -> \(got) (want \(str(c[4])))" : nil
+        }
+        XCTAssertEqual([], diffs)
+    }
+
+    func testModelClarifyingQuestionAsSpoken() throws {
+        let diffs = asList(try TestSupport.fixture("model_questions.json")).map { asObj($0) }.compactMap { c -> String? in
+            let got = SpeechComposer.spokenModelQuestion(str(c["sentence"]), str(c["user"]), str(c["language"]))
+            let want = c["spoken"]?.string
+            return got != want ? "\(str(c["sentence"])) / \(str(c["user"])) -> \(got ?? "nil") (want \(want ?? "nil"))" : nil
         }
         XCTAssertEqual([], diffs)
     }

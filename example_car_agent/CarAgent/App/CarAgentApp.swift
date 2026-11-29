@@ -577,7 +577,7 @@ final class CarAgentApp: ObservableObject {
         if agentText != userText { log.info("[CAR] \"\(userText, privacy: .public)\" -> agent: \"\(agentText, privacy: .public)\"") }
         CarTools.noteUserText(agentText)
         SpeechComposer.beginCarTurn()
-        // a request that takes a moment gets a short "Got it." so the driver is not left in silence
+        // a request that takes a moment gets a short "Checking this, a moment please." so the driver is not left in silence
         let ack = Task {
             try? await Task.sleep(nanoseconds: Self.carAckAfter)
             if Task.isCancelled || epoch != speechEpoch || st.spoke || !st.held.trimmed.isEmpty { return }
@@ -656,7 +656,9 @@ final class CarAgentApp: ObservableObject {
     /// -> "didn't catch that"; a Basic language's Portuguese sentence -> "say it again?" in the user's language.
     private func speakSentence(_ raw: String, _ st: TurnState, _ epoch: Int, _ language: String, composed: Bool = false) {
         if epoch != speechEpoch { return }
-        let sentence = composed ? raw : (isBareDone(raw) ? didNotCatch(language) : (BasicLanguage.replyFix(raw, language) ?? raw))
+        // the model's "How many levels?" said as the real question (speech only; the history keeps the model's text)
+        let sentence = composed ? raw : (isBareDone(raw) ? didNotCatch(language)
+            : (BasicLanguage.replyFix(raw, language) ?? SpeechComposer.spokenModelQuestion(raw, CarTools.userText(), language) ?? raw))
         spokenThisTurn += " \(sentence)"
         st.spoken = speech.speakInOrder(normalizeTextForSpeech(sentence), speed: speakerSpeed)
         st.shown = st.shown.isEmpty ? sentence : "\(st.shown) \(sentence)"

@@ -69,8 +69,19 @@ enum SpeechComposer {
     ]
 
     /// What the car says while a request takes a moment.
-    private static let acks = ["en": ["Got it.", "On it.", "One moment."],
-                               "pt": ["Entendido, só um instante, por favor.", "Só um instante, já vou fazer isso.", "Pode deixar, só um instante, por favor."]]
+    private static let acks = ["en": ["Checking this, a moment please.", "Let me check, one moment.", "One moment, please."],
+                               "pt": ["Estou verificando, só um instante, por favor.", "Um momento, por favor, estou verificando.", "Estou conferindo, só um momento, por favor."]]
+
+    /// The model's own clarifying question, said clearly (2026-11-28 tester, I159; same as the RN app's spokenModelQuestion): for "Set the
+    /// fan speed" / "Change the volume" without a value the model asks "How many levels?". Speech only: the history keeps the model's text,
+    /// so the answer ("Five", "Level 5", "Two levels up") is handled as before. Nil: say it as it is.
+    static func spokenModelQuestion(_ sentence: String, _ userText: String, _ language: String) -> String? {
+        func has(_ pattern: String, _ text: String) -> Bool { text.range(of: pattern, options: [.regularExpression, .caseInsensitive]) != nil }
+        guard language == "en", has(#"^\s*how\s+many\s+levels\s*\??\s*$"#, sentence) else { return nil }
+        if has(#"\b(fan|fans|blower|ventilation|air\s*flow|airflow|air)\b"#, userText) { return "What fan level would you like, from 1 to 7?" }
+        if has(#"\b(volume|sound|music|radio|audio|louder|quieter|loud|quiet)\b"#, userText) { return "What volume would you like, from 0 to 30?" }
+        return "What level would you like?"
+    }
 
     /// A short acknowledgement for a request that takes a moment, or nil (Basic languages keep their own flow).
     static func carAck(_ language: String) -> String? {
@@ -257,7 +268,7 @@ enum SpeechComposer {
         return out
     }
 
-    /// One action that ran, said with a warm opener (none when the car already said "Got it.") and, every other time, its closing line.
+    /// One action that ran, said with a warm opener (none when the car already said "Checking this, a moment please.") and, every other time, its closing line.
     private static func friendlyOne(_ a: CarTurnAction, _ lang: String, _ acked: Bool, _ driving: Bool) -> String {
         // ONE friendly phrase (2026-11-25: opener + sentence + closing line made every reply long): every other time the closing line
         // when there is one, else a warm opener
