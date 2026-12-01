@@ -90,11 +90,12 @@ struct Tile: View {
     var body: some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(inter(15, .semibold)).foregroundColor(C.text)
-                if let detail { Text(detail).font(inter(12, .medium)).foregroundColor(C.text2) }
+                Text(title).font(inter(15, .semibold)).foregroundColor(C.text).fixedSize(horizontal: false, vertical: true)
+                if let detail { Text(detail).font(inter(12, .medium)).foregroundColor(C.text2).fixedSize(horizontal: false, vertical: true) }
             }
+            // grows with its text (large Dynamic Type, long details): a minimum height, never a fixed one
             .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
-            .padding(.horizontal, 14).padding(.vertical, 4)
+            .padding(.horizontal, 14).padding(.vertical, 10)
             .background(selected ? C.selected : C.tile).clipShape(RoundedRectangle(cornerRadius: 14))
             .overlay(RoundedRectangle(cornerRadius: 14).stroke(selected ? C.mint : C.tileBorder, lineWidth: selected ? 2 : 1))
         }

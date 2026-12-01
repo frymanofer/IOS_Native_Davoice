@@ -21,6 +21,16 @@ func isNoiseFragment(_ text: String) -> Bool {
     return words.count == 2 && words[0] == words[1]
 }
 
+/// Speech recognition hears "Set the temperature to 23 degrees" as "Said the temperature to 23 degrees", and "said" marks reported
+/// speech, so the agent ignored it as background talk. A sentence that STARTS with "said" has no speaker ("he said the..." does) and is
+/// not reported speech: it is read as "Set". English only; a "said" after a subject is left alone. (The React Native app's
+/// fixMisheardCommand, the same pattern.)
+func fixMisheardCommand(_ text: String, _ language: String) -> String {
+    if !language.lowercased().hasPrefix("en") { return text }
+    return re("(^|[.!?]\\s+)said(?=\\s+(the|my|it|its|both|all|a|an|fan|temperature|volume|heat|heater|seat|seats|ac|air)\\b)", ignoreCase: true)
+        .replace(text) { "\($0.gs(1))Set" }
+}
+
 /// A very short request (two words or fewer, no number): too little to be a real "can't do that".
 func isTooShortForDecline(_ text: String) -> Bool {
     let words = fragmentWords(text)

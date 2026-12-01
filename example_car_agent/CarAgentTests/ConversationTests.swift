@@ -130,4 +130,16 @@ final class ConversationTests: XCTestCase {
         XCTAssertFalse(isQuestion("Why? Because it was cold."))
         XCTAssertFalse(isQuestion(""))
     }
+
+    // "Set the temperature to 23 degrees" was heard as "Said the temperature to 23 degrees" and ignored as reported speech
+    // (the React Native app's fragments test, the same cases).
+    func testMisheardSaidIsSetInEnglishOnly() {
+        XCTAssertEqual(fixMisheardCommand("Said the temperature to 23 degrees.", "en"), "Set the temperature to 23 degrees.")
+        XCTAssertEqual(fixMisheardCommand("said the fan to 3", "en"), "Set the fan to 3")
+        XCTAssertEqual(fixMisheardCommand("Okay. Said it to 21.", "en"), "Okay. Set it to 21.")
+        XCTAssertEqual(fixMisheardCommand("He said the temperature was 23.", "en"), "He said the temperature was 23.")
+        XCTAssertEqual(fixMisheardCommand("She said it was cold yesterday.", "en"), "She said it was cold yesterday.")
+        XCTAssertEqual(fixMisheardCommand("Said hello to him.", "en"), "Said hello to him.")
+        XCTAssertEqual(fixMisheardCommand("Said the temperature to 23 degrees.", "pt-BR"), "Said the temperature to 23 degrees.")
+    }
 }

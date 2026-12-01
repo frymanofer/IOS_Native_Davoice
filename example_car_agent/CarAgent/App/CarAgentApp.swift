@@ -350,6 +350,12 @@ final class CarAgentApp: ObservableObject {
         }
     }
 
+    /// True on the wake word screen while the wake word is being listened for (it is not without a microphone).
+    var listeningForWakeWord: Bool { stage == .wake && wakewordCreated && !noMicrophone }
+
+    /// The wake word screen's "Start without the wake word": the same path as a heard wake word, for whoever can't or won't say it.
+    func simulateWakeWord() { Task { await onWakeWord() } }
+
     /// The first wake word (or the screen's button): the car screen, listening.
     func enterCar() {
         if stage == .car { return }
@@ -517,6 +523,8 @@ final class CarAgentApp: ObservableObject {
             if !userText.isEmpty { wakePrefixPending = false }
         }
         if userText.isEmpty || inFlight { return } // only the wake phrase so far: the next words complete the request
+        // "Said the temperature to 23" (speech recognition's "Set"): read as the command it is, shown and sent the same (Flow/Transcript.swift)
+        userText = fixMisheardCommand(userText, language)
         wakePrefixPending = false
         inFlight = true
         speechEpoch += 1

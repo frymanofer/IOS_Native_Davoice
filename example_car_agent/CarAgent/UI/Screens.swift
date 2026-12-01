@@ -108,7 +108,13 @@ private struct WakeWordScreen: View {
             let lang = appLanguageInfo(app.language).label.components(separatedBy: " (")[0]
             Text("\(app.voice) · \(lang)\(app.driverOnly ? " · your voice only" : "")").font(inter(13, .medium)).foregroundColor(C.tag)
             ModelStatusView(app: app)
-            SecondaryButton(label: "Start without the wake word") { app.enterCar() }.padding(.top, 8)
+            if app.listeningForWakeWord {
+                // in release builds too: the same path as a heard wake word
+                SecondaryButton(label: "Start without the wake word") { app.simulateWakeWord() }.padding(.top, 8)
+            } else if app.noMicrophone {
+                // no microphone, no wake word: the only way in (typed requests)
+                SecondaryButton(label: "Start") { app.enterCar() }.padding(.top, 8)
+            }
             Spacer()
         }
         .padding(24)
