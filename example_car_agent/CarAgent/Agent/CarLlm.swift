@@ -48,7 +48,9 @@ final class CarLlm {
     private let licenseKey: String
     private let engine = LocalLLMEngine()
     private let layer2 = LocalLLMEngine()
-    let store = ModelStore()
+    /// The car demo's model (CarModel.selected: no model picker in this app, so it is fixed for the app's run).
+    let model: CarModelConfig
+    let store: ModelStore
     private let agentLock = AsyncLock()
     private var agent: AgentClient?
     private var agentLanguage: String?
@@ -72,7 +74,11 @@ final class CarLlm {
         var errorDescription: String? { message }
     }
 
-    init(licenseKey: String) { self.licenseKey = licenseKey }
+    init(licenseKey: String, model: CarModelConfig = CarModel.selected()) {
+        self.licenseKey = licenseKey
+        self.model = model
+        store = ModelStore(model)
+    }
 
     private var docs: URL { FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0] }
 
@@ -97,7 +103,7 @@ final class CarLlm {
                 },
                 onRequest: { [weak self] request in try self?.answerRequest(request) ?? .null })
             let carNames = CarTools.names
-            try await created.setTools(CarTools.tools(wording: CarModel.toolWording)) { !carNames.contains($0.name) }
+            try await created.setTools(CarTools.tools(wording: model.toolWording, extra: model.carToolsExtra)) { !carNames.contains($0.name) }
             agent = created
             agentLanguage = lang
             configuredFor = nil
@@ -162,7 +168,7 @@ final class CarLlm {
         var m: JObj = [
             "polarity": JSON(mode), "direction": JSON(mode), "absRel": JSON(mode), "zone": JSON(mode), "capability": JSON(mode),
             "numberGround": JSON(mode), "opposite": JSON(mode == "correct" ? "enforce" : mode),
-            "followUp": JSON(CarModel.historyAsRun ? mode : "off"), "dualZone": JSON(mode), "enumWords": JSON(mode),
+            "followUp": JSON(model.historyAsRun ? mode : "off"), "dualZone": JSON(mode), "enumWords": JSON(mode),
         ]
         if basic {
             m["capability"] = "off"
@@ -179,29 +185,33 @@ final class CarLlm {
             confidenceKey = nil
             steeringSent = nil
             try await a.configure([
-                "chatTemplate": .obj(CarModel.chatTemplate),
+                "chatTemplate": .obj(model.chatTemplate),
                 // the remote assistant: the "no remote model" message (answerRequest)
                 "remote": ["enabled": true, "timeoutMs": 15000],
                 // false: the model decides every turn with every tool (no router, no skill rules)
                 "intentRouter": false,
                 "webSearchTool": true,
                 "timeTool": true,
+                // describe_features (core round 23) only for a model trained with it; sent every time (shared agent)
+                "featuresTool": JSON(model.featuresTool),
                 "memory": ["profile": "small", "relevantMax": 0],
                 "sampling": ["temperature": 0],
-                "guards": .obj(callGuards(CarModel.callGuards)),
-                "historyAsRun": JSON(CarModel.historyAsRun),
-                "guidedToolCalls": JSON(CarModel.guidedToolCalls),
-                "promptOrder": JSON(CarModel.promptOrder),
-                "guardRetry": JSON(CarModel.guardRetry),
-                "maxOperations": JSON(CarModel.maxOperations),
-                "historyTurns": JSON(CarModel.historyTurns),
-                "compactToolResults": JSON(CarModel.compactToolResults),
-                "scope": .obj(CarModel.scope),
-                "undo": JSON(CarModel.undo),
+                "guards": .obj(callGuards(model.callGuards)),
+                "historyAsRun": JSON(model.historyAsRun),
+                "guidedToolCalls": JSON(model.guidedToolCalls),
+                "promptOrder": JSON(model.promptOrder),
+                "guardRetry": JSON(model.guardRetry),
+                "maxOperations": JSON(model.maxOperations),
+                "historyTurns": JSON(model.historyTurns),
+                "compactToolResults": JSON(model.compactToolResults),
+                // reply reserve (core r23c): sent every time (shared agent), the core's default 1536 unless the model sets its own
+                "replyReserve": JSON(model.replyReserve ?? 1536),
+                "scope": .obj(model.scope),
+                "undo": JSON(model.undo),
             ])
         }
         // the car's results carry their undo only when the agent uses it
-        CarTools.undoResults = CarModel.undo
+        CarTools.undoResults = model.undo
         let language = AppLanguage.current
         let key = "\(Json.stringify(confidence.json))|\(language)"
         if confidenceKey != key {
@@ -222,8 +232,8 @@ final class CarLlm {
                 ],
                 // Basic language: the command scope and the checks that look for English / Portuguese words would drop or block nearly
                 // every request, so they are off; every car action is asked first and runs only after a yes instead.
-                "scope": basic ? ["enabled": false] : .obj(CarModel.scope),
-                "guards": .obj(callGuards(CarModel.callGuards, basic: basic)),
+                "scope": basic ? ["enabled": false] : .obj(model.scope),
+                "guards": .obj(callGuards(model.callGuards, basic: basic)),
             ])
         }
         // The car's steering-wheel side: "o banco da direita" is the passenger in a left-hand-drive car.
@@ -239,8 +249,8 @@ final class CarLlm {
     /// Call when the conversation opens and after a language change, never mid-turn.
     func warmUp(_ history: [JObj], onDownloadProgress: @escaping (Double) -> Void, onWarming: @escaping () -> Void) async throws {
         let language = AppLanguage.current
-        let prebuilt = CarModel.prebuiltStates[language]
-        let modelBytes = Double(CarModel.sizeBytes)
+        let prebuilt = model.prebuiltStates[language]
+        let modelBytes = Double(model.sizeBytes)
         let stateBytes = Double(prebuilt?.sizeBytes ?? 0)
         let progress = Progress2()
         func report() { onDownloadProgress((progress.model * modelBytes + progress.state * stateBytes) / (modelBytes + stateBytes)) }
@@ -256,7 +266,7 @@ final class CarLlm {
             let stateExists = FileManager.default.fileExists(atPath: statePath)
             let restorePath = stateExists ? statePath : prebuiltPath
             var restoredPrebuilt = false
-            let load = "\(CarModel.id)#\(nativeLoads)"
+            let load = "\(model.id)#\(nativeLoads)"
             if stateRestoredFor != load, let restorePath {
                 let t0 = Date()
                 do {
@@ -322,9 +332,9 @@ final class CarLlm {
         try await loadLock.with {
             if isModelReady { return }
             if !store.isDownloaded() { try await store.download(onDownloadProgress) }
-            guard engine.setLicense(licenseKey: licenseKey) else { throw Failure(message: "The license was rejected for \(CarModel.displayName)") }
+            guard engine.setLicense(licenseKey: licenseKey) else { throw Failure(message: "The license was rejected for \(model.displayName)") }
             let options = LocalLLMLoadOptions()
-            options.contextSize = NSNumber(value: CarModel.contextSize)
+            options.contextSize = NSNumber(value: model.contextSize)
             // always explicit (the React Native bridge's default): mmap keeps the 382 MB model out of the app's dirty memory
             options.useMmap = true
             try await Task.detached { [engine, store] in try engine.loadModel(path: store.modelFile.path, options: options) }.value

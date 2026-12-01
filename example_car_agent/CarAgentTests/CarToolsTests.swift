@@ -213,4 +213,40 @@ final class CarToolsTests: XCTestCase {
         XCTAssertEqual(true, result("set_window", ["window": "driver", "position": "open"])["ok"])
         XCTAssertEqual("open", Car.state.windows["front_left"])
     }
+
+    // as the other car apps' tests (2026-11-30): g12w's 24-tool list = vw_demo + set_trunk + set_steering_wheel_heater in the catalog's
+    // order (the order it was trained and evaluated with); g3c keeps its 22.
+    private let g12wTools = ["navigate_to", "find_along_route", "get_trip_eta", "set_route_avoid", "set_temperature", "set_dual_zone_temperature",
+        "comfort_feeling", "set_fan_speed", "set_airflow", "set_defrost", "set_window", "open_door", "close_doors", "lock_car", "unlock_car",
+        "set_sunroof", "set_trunk", "set_seat_climate", "set_steering_wheel_heater", "play_media", "tune_radio", "set_audio_source", "set_volume",
+        "get_vehicle_status"]
+
+    func testG12wGets24ToolsInTheTrainedOrderTheDefaultListIsUnchanged() {
+        XCTAssertEqual(g12wTools, CarTools.tools(wording: "h3d", extra: ["set_trunk", "set_steering_wheel_heater"]).map(\.name))
+        XCTAssertEqual(g12wTools.filter { $0 != "set_trunk" && $0 != "set_steering_wheel_heater" }, CarTools.tools(wording: "h3d").map(\.name))
+        // each model's own list
+        XCTAssertEqual(g12wTools, CarTools.tools(wording: CarModel.g12w.toolWording, extra: CarModel.g12w.carToolsExtra).map(\.name))
+        XCTAssertEqual(22, CarTools.tools(wording: CarModel.g3c.toolWording, extra: CarModel.g3c.carToolsExtra).count)
+    }
+
+    func testTrunkAndSteeringWheelHeaterSayWhatTheyDid() {
+        func run24(_ name: String, _ args: JObj) -> String {
+            let tool = CarTools.tools(wording: "h3d", extra: ["set_trunk", "set_steering_wheel_heater"]).first { $0.name == name }!
+            guard case .reply(_, let say)? = try? tool.handler(args, JObj()) else {
+                XCTFail("\(name): no sentence")
+                return ""
+            }
+            return say
+        }
+        XCTAssertEqual("I opened the trunk.", run24("set_trunk", ["which": "trunk", "action": "open"]))
+        XCTAssertEqual("open", Car.state.trunk)
+        XCTAssertEqual("I closed the front trunk.", run24("set_trunk", ["which": "frunk", "action": "close"]))
+        XCTAssertEqual("I turned on the steering wheel heater.", run24("set_steering_wheel_heater", ["on": true]))
+        XCTAssertTrue(Car.state.wheelHeater)
+        AppLanguage.set("pt-BR")
+        XCTAssertEqual("Fechei o porta-malas do carro para você.", run24("set_trunk", ["which": "trunk", "action": "close"]))
+        XCTAssertEqual("Deixei o porta-malas dianteiro aberto para você.", run24("set_trunk", ["which": "frunk", "action": "open"]))
+        XCTAssertEqual("Desliguei o aquecimento do volante para você.", run24("set_steering_wheel_heater", ["on": false]))
+        XCTAssertFalse(Car.state.wheelHeater)
+    }
 }

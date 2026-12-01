@@ -563,13 +563,13 @@ final class CarAgentApp: ObservableObject {
             let status = modelStatus
             if status.hasPrefix("Failed") {
                 startWarmUp()
-                await sayWhole("The on-device model, \(CarModel.displayName), failed to load, so I am trying again. Please ask me again in a moment.", st, epoch, language)
+                await sayWhole("The on-device model, \(llm.model.displayName), failed to load, so I am trying again. Please ask me again in a moment.", st, epoch, language)
             } else if status.hasPrefix("Downloading") {
-                await sayWhole("The on-device model, \(CarModel.displayName), is still downloading. It is \(Int(modelProgress * 100)) percent done. Please ask me again when it is ready.", st, epoch, language)
+                await sayWhole("The on-device model, \(llm.model.displayName), is still downloading. It is \(Int(modelProgress * 100)) percent done. Please ask me again when it is ready.", st, epoch, language)
             } else {
                 // no warm-up running (e.g. it was cancelled): start it again (startWarmUp does nothing while one runs)
                 startWarmUp()
-                await sayWhole("The on-device model, \(CarModel.displayName), is still loading. Please ask me again in a moment.", st, epoch, language)
+                await sayWhole("The on-device model, \(llm.model.displayName), is still loading. Please ask me again in a moment.", st, epoch, language)
             }
             return
         }

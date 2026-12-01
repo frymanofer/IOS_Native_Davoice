@@ -31,7 +31,7 @@ struct SettingsSheet: View {
                         ConversationSettingsPanel(value: $conversation, wakePhrase: VoiceConfig.wakePhrase)
                         Rectangle().fill(C.titanium).frame(height: 1)
                         SectionTitle(text: "MODEL")
-                        SettingRow(label: "Model", value: "\(CarModel.displayName)\(!app.modelStatus.isEmpty && app.modelStatus != "Ready" ? " · \(app.modelStatus)" : "")")
+                        SettingRow(label: "Model", value: "\(app.llm.model.displayName)\(!app.modelStatus.isEmpty && app.modelStatus != "Ready" ? " · \(app.modelStatus)" : "")")
                         ConfidenceControls(value: $confidence, disabled: app.working)
                         Rectangle().fill(C.titanium).frame(height: 1)
                         SectionTitle(text: "ABOUT")

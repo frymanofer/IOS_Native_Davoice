@@ -179,6 +179,10 @@
 			isa = PBXBuildFile;
 			fileRef = "044242666A2E0100386FE7B7";
 		};
+		BA03A9FA85CF3F53804875B3 = {
+			isa = PBXBuildFile;
+			fileRef = "9FB95AD1F24752322241B438";
+		};
 		BC7B949E48A8E61BEC190334 = {
 			isa = PBXBuildFile;
 			fileRef = "05F13C927FA60ACB2F19A2E9";
@@ -641,6 +645,12 @@
 			path = DVRNShim.h;
 			sourceTree = "<group>";
 		};
+		9FB95AD1F24752322241B438 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = ModelTests.swift;
+			sourceTree = "<group>";
+		};
 		B78757B58A1C09FC79770F39 = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
@@ -900,6 +910,7 @@
 			children = (
 				"8A2B25ED0179AB4618F66FEE",
 				"17EE507E2A293371203D3451",
+				"9FB95AD1F24752322241B438",
 				E584829675FB25C5DD2349CE,
 				"05E669FD631B9ABDDDAD45C4",
 				E899825C2C858F2D78882333,
@@ -1230,6 +1241,7 @@
 			files = (
 				DF07A4BCAA6A948B84FA3E98,
 				"7A535661A5AD1D2DEC626E25",
+				BA03A9FA85CF3F53804875B3,
 				A9E4C80154F5169E4099EA9A,
 				CF001EAD4DFC9F68354D0D2C,
 			);

@@ -412,8 +412,13 @@ enum CarTools {
             let action = str(a["action"])
             if which == "frunk" { s.frunk = action } else { s.trunk = action }
             Car.changed()
-            return done(l("\(which) \(action == "close" ? "closed" : "open")",
-                          "\(which == "frunk" ? "porta-malas dianteiro" : "porta-malas") \(action == "close" ? "fechado" : "aberto")"))
+            // spoken sentences (as the other apps, 2026-11-30: the trunk is in g12w's tool list); pt tested 5/5 on brv3 (six words or more)
+            let front = which == "frunk", closing = action == "close"
+            return done(l("\(which) \(closing ? "closed" : "open")",
+                          "\(front ? "porta-malas dianteiro" : "porta-malas") \(closing ? "fechado" : "aberto")"), JObj(),
+                        l("I \(closing ? "closed" : "opened") the \(front ? "front trunk" : "trunk").",
+                          front && !closing ? "Deixei o porta-malas dianteiro aberto para você."
+                              : "\(closing ? "Fechei" : "Abri") o porta-malas \(front ? "dianteiro" : "do carro") para você."))
         },
         "set_charge_port": { a in
             s.chargePort = str(a["action"])
@@ -458,7 +463,9 @@ enum CarTools {
         "set_steering_wheel_heater": { a in
             s.wheelHeater = a["on"] != false
             Car.changed()
-            return done(l("steering wheel heater \(a["on"] == false ? "off" : "on")", "volante aquecido \(a["on"] == false ? "desligado" : "ligado")"))
+            return done(l("steering wheel heater \(a["on"] == false ? "off" : "on")", "volante aquecido \(a["on"] == false ? "desligado" : "ligado")"), JObj(),
+                        l("I turned \(a["on"] == false ? "off" : "on") the steering wheel heater.",
+                          "\(a["on"] == false ? "Desliguei" : "Liguei") o aquecimento do volante para você."))
         },
         "set_cabin_lights": { a in
             let on = a["on"] != false
@@ -743,10 +750,11 @@ enum CarTools {
         try BasicLanguage.load(try read("car/basic_languages.json"))
     }
 
-    /// The car tools for the agent: the demo's profile (each wording's own) or the whole catalog.
-    static func tools(profile: String = "vw_demo", wording: String = "v1") -> [ToolDefinition] {
+    /// The car tools for the agent: the demo's profile (each wording's own) or the whole catalog. extra = the model's carToolsExtra, kept
+    /// in the catalog's order (the order the model was trained with: g12w's 24 = vw_demo + set_trunk + set_steering_wheel_heater).
+    static func tools(profile: String = "vw_demo", wording: String = "v1", extra: [String] = []) -> [ToolDefinition] {
         let file = loaded[wording] ?? loaded["v1"]!
-        let keep: Set<String>? = profile == "all" ? nil : Set(asList(asObj(file["profiles"])["vw_demo"]).map { str($0) })
+        let keep: Set<String>? = profile == "all" ? nil : Set(asList(asObj(file["profiles"])["vw_demo"]).map { str($0) } + extra)
         return asList(file["tools"]).map { asObj($0) }.filter { keep == nil || keep!.contains(str($0["name"])) }.map { t in
             let name = str(t["name"])
             return ToolDefinition(name: name, description: str(t["description"]), inputSchema: asObj(t["inputSchema"]),
