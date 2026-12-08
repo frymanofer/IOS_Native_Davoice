@@ -67,7 +67,6 @@ final class CarLlm {
 
     private let log = Logger(subsystem: "io.davoice.caragent", category: "LocalLLM")
     private let agentLog = Logger(subsystem: "io.davoice.caragent", category: "DavoiceAgent")
-    private static let embeddingModelURL = "https://pub-27f94b1602c647ab95a601086cf52820.r2.dev/agent-llm/router/all-MiniLM-L6-v2-Q8_0.gguf"
 
     struct Failure: Error, LocalizedError {
         let message: String
@@ -107,7 +106,7 @@ final class CarLlm {
             agent = created
             agentLanguage = lang
             configuredFor = nil
-            setUpRouterEmbeddings(created)
+            // No router embedding model (25 MB): the fine-tuned car model runs without the router (intentRouter false), 2026-12-08.
             return created
         }
     }
@@ -141,25 +140,6 @@ final class CarLlm {
             return ["authorized": JSON(ok)]
         default:
             throw Failure(message: "The app does not answer \"\(str(request["type"]))\" requests.")
-        }
-    }
-
-    /// The router's sentence-embedding model (25 MB), downloaded once in the background; until then the router compares words.
-    private func setUpRouterEmbeddings(_ a: AgentClient) {
-        let file = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("models/all-MiniLM-L6-v2-Q8_0.gguf")
-        Task.detached { [agentLog] in
-            do {
-                if !FileManager.default.fileExists(atPath: file.path) {
-                    try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
-                    let (tmp, response) = try await URLSession.shared.download(from: URL(string: Self.embeddingModelURL)!)
-                    guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw Failure(message: "HTTP error") }
-                    try FileManager.default.moveItem(at: tmp, to: file)
-                }
-                try await a.configure(["router": ["embeddingModel": JSON(file.path)]])
-                agentLog.info("router embedding model set")
-            } catch {
-                agentLog.info("router embedding model not available (word overlap is used): \(error.localizedDescription, privacy: .public)")
-            }
         }
     }
 
