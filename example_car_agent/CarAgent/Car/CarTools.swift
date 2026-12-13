@@ -445,6 +445,12 @@ enum CarTools {
                     : l("The \(enF) in \(enSeat[st] ?? "null") is already on \(level).", "\(ptF0) do banco do \(ptSeat[st] ?? "null") já está no \(ptLevel[level] ?? level)."))
             }
             if feature == "ventilation" { s.seatVentilation[st] = level } else { s.seatHeater[st] = level }
+            // A seat heats or cools, not both: turning one on turns the other off (2026-12-09 phone: ventilation high stayed on under the
+            // heater, and the 3D seat showed blue).
+            if level != "off" {
+                if feature == "ventilation" { if let h = s.seatHeater[st], h != "off" { s.seatHeater[st] = "off" } }
+                else if let v = s.seatVentilation[st], v != "off" { s.seatVentilation[st] = "off" }
+            }
             Car.changed()
             let ptF = feature == "ventilation" ? "a ventilação" : "o aquecimento"
             return done(l("\(words(st)) seat \(enF) \(level)",
@@ -519,6 +525,11 @@ enum CarTools {
         },
         "set_volume": { a in
             var action = str(a["action"])
+            // The driver's words win over a reversed up / down (2026-12-09 phone: "The volume is too high..." -> {action: "up"}, 15 -> 18).
+            if let said = VolumeWords.volumeDirection(lastUserText), action == "up" || action == "down", said != action {
+                log("[Car] set_volume: \"\(action)\" contradicts the driver's words (\"\(lastUserText)\"): \(said)")
+                action = said
+            }
             let level = a["level"]
             var volume = s.volume
             // A step of the user's own size ("by 5", "2 notches"): change = the step (the agent core writes it from the user's words);

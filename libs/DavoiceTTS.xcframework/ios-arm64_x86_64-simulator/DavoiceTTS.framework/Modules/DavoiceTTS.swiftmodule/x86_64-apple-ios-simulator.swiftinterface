@@ -64,6 +64,7 @@ public enum AudioPlaybackHook {
   @objc final public var useShortSpeakerVerificationTailWindow: Swift.Bool
   @objc final public var shortSpeakerVerificationTailSeconds: Swift.Float
   @objc final public var speakerPreRollFlushMaxSeconds: Swift.Double
+  @objc final public var speakerGateDecisionIntervalMs: Swift.Double
   @objc override dynamic public init()
   @objc deinit
   @objc public static let supportedEvents: [Swift.String]
@@ -107,6 +108,8 @@ public enum AudioPlaybackHook {
   @objc @discardableResult
   final public func removeSpeaker(id: Swift.String) -> Swift.Bool
   @objc final public func getSpeakerIds() -> [Swift.String]
+  @objc(setSpeakerGateTimingWithPreRollMs:hangoverMs:decisionIntervalMs:) final public func setSpeakerGateTiming(preRollMs: Swift.Double, hangoverMs: Swift.Double, decisionIntervalMs: Swift.Double)
+  @objc final public func getSpeakerGateTiming() -> [Swift.String : Foundation.NSNumber]
   #if compiler(>=5.3) && $NonescapableTypes
   @objc final public func stopSpeech(_ completion: ((Swift.Bool) -> Swift.Void)? = nil)
   #endif
@@ -333,6 +336,7 @@ public enum SpeakerVerificationError : Swift.Error, Swift.CustomStringConvertibl
   final public func currentSpeakers() -> [DavoiceTTS.SVSpeaker]
   @objc final public func resetStreamingState()
   final public func processFrame(frame: [Swift.Float]) throws -> DavoiceTTS.SpeakerVerificationOutput
+  final public func processFrame(frame: [Swift.Float], minInferenceIntervalMs: Swift.Double) throws -> DavoiceTTS.SpeakerVerificationOutput
   final public func verifyWavFileStreaming(path: Swift.String, resetState: Swift.Bool = true) throws -> DavoiceTTS.SpeakerVerificationResult
   @objc deinit
 }

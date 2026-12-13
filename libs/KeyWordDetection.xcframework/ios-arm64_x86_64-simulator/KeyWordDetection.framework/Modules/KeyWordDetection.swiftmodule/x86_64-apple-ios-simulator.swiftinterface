@@ -206,6 +206,7 @@ public enum SpeakerVerificationError : Swift.Error, Swift.CustomStringConvertibl
   final public func currentSpeakers() -> [KeyWordDetection.SVSpeaker]
   @objc final public func resetStreamingState()
   final public func processFrame(frame: [Swift.Float]) throws -> KeyWordDetection.SpeakerVerificationOutput
+  final public func processFrame(frame: [Swift.Float], minInferenceIntervalMs: Swift.Double) throws -> KeyWordDetection.SpeakerVerificationOutput
   final public func verifyWavFileStreaming(path: Swift.String, resetState: Swift.Bool = true) throws -> KeyWordDetection.SpeakerVerificationResult
   @objc deinit
 }
@@ -357,6 +358,8 @@ public class AVAudioWrapper {
   @discardableResult
   @objc public func removeSpeaker(id: Swift.String) -> Swift.Bool
   @objc public func getSpeakerIds() -> [Swift.String]
+  @objc(setSpeakerGateTimingWithPreRollMs:hangoverMs:decisionIntervalMs:) public func setSpeakerGateTiming(preRollMs: Swift.Double, hangoverMs: Swift.Double, decisionIntervalMs: Swift.Double)
+  @objc public func getSpeakerGateTiming() -> [Swift.String : Foundation.NSNumber]
   @objc public func startListening(noExternalActivation: Swift.Bool = true, duckOthers: Swift.Bool = false, mixWithOthers: Swift.Bool = true, defaultToSpeaker: Swift.Bool = true) -> Swift.Bool
   #if compiler(>=5.3) && $NonescapableTypes
   @objc(startListeningWithSpeakerVerificationEnrollmentJsonOrPath:noExternalActivation:duckOthers:mixWithOthers:defaultToSpeaker:) public func startListening(speakerVerificationEnrollmentJsonOrPath: Swift.String?, noExternalActivation: Swift.Bool = true, duckOthers: Swift.Bool = false, mixWithOthers: Swift.Bool = true, defaultToSpeaker: Swift.Bool = true) -> Swift.Bool

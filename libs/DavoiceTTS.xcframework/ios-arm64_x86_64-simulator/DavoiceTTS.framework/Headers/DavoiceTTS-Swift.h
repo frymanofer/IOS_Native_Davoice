@@ -380,6 +380,7 @@ SWIFT_CLASS("_TtC10DavoiceTTS3STT")
 @property (nonatomic) BOOL useShortSpeakerVerificationTailWindow;
 @property (nonatomic) float shortSpeakerVerificationTailSeconds;
 @property (nonatomic) double speakerPreRollFlushMaxSeconds;
+@property (nonatomic) double speakerGateDecisionIntervalMs;
 - (nonnull instancetype)init OBJC_DESIGNATED_INITIALIZER;
 SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, copy) NSArray<NSString *> * _Nonnull supportedEvents;)
 + (NSArray<NSString *> * _Nonnull)supportedEvents SWIFT_WARN_UNUSED_RESULT;
@@ -406,6 +407,22 @@ SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, copy) NSArray<NSStri
 - (BOOL)setSpeakers:(NSArray<NSDictionary<NSString *, NSString *> *> * _Nonnull)speakers error:(NSError * _Nullable * _Nullable)error;
 - (BOOL)removeSpeakerWithId:(NSString * _Nonnull)id;
 - (NSArray<NSString *> * _Nonnull)getSpeakerIds SWIFT_WARN_UNUSED_RESULT;
+/// Speaker-verification gate timing, in milliseconds. Can be called any time, also
+/// while STT runs; kept until destroy. A negative value leaves that setting unchanged.
+/// <ul>
+///   <li>
+///     preRollMs: audio from before the gate opened that is sent to recognition when it opens.
+///   </li>
+///   <li>
+///     hangoverMs: how long the gate stays open after the last matching decision.
+///   </li>
+///   <li>
+///     decisionIntervalMs: minimum time between speaker checks (0 = every ~80 ms frame).
+///   </li>
+/// </ul>
+- (void)setSpeakerGateTimingWithPreRollMs:(double)preRollMs hangoverMs:(double)hangoverMs decisionIntervalMs:(double)decisionIntervalMs;
+/// Current gate timing: [“preRollMs”, “hangoverMs”, “decisionIntervalMs”].
+- (NSDictionary<NSString *, NSNumber *> * _Nonnull)getSpeakerGateTiming SWIFT_WARN_UNUSED_RESULT;
 - (void)stopSpeech:(void (^ _Nullable)(BOOL))completion;
 - (void)cancelSpeech:(void (^ _Nullable)(BOOL))completion;
 - (void)destroySpeech:(void (^ _Nullable)(BOOL))completion;
@@ -832,6 +849,7 @@ SWIFT_CLASS("_TtC10DavoiceTTS3STT")
 @property (nonatomic) BOOL useShortSpeakerVerificationTailWindow;
 @property (nonatomic) float shortSpeakerVerificationTailSeconds;
 @property (nonatomic) double speakerPreRollFlushMaxSeconds;
+@property (nonatomic) double speakerGateDecisionIntervalMs;
 - (nonnull instancetype)init OBJC_DESIGNATED_INITIALIZER;
 SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, copy) NSArray<NSString *> * _Nonnull supportedEvents;)
 + (NSArray<NSString *> * _Nonnull)supportedEvents SWIFT_WARN_UNUSED_RESULT;
@@ -858,6 +876,22 @@ SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, copy) NSArray<NSStri
 - (BOOL)setSpeakers:(NSArray<NSDictionary<NSString *, NSString *> *> * _Nonnull)speakers error:(NSError * _Nullable * _Nullable)error;
 - (BOOL)removeSpeakerWithId:(NSString * _Nonnull)id;
 - (NSArray<NSString *> * _Nonnull)getSpeakerIds SWIFT_WARN_UNUSED_RESULT;
+/// Speaker-verification gate timing, in milliseconds. Can be called any time, also
+/// while STT runs; kept until destroy. A negative value leaves that setting unchanged.
+/// <ul>
+///   <li>
+///     preRollMs: audio from before the gate opened that is sent to recognition when it opens.
+///   </li>
+///   <li>
+///     hangoverMs: how long the gate stays open after the last matching decision.
+///   </li>
+///   <li>
+///     decisionIntervalMs: minimum time between speaker checks (0 = every ~80 ms frame).
+///   </li>
+/// </ul>
+- (void)setSpeakerGateTimingWithPreRollMs:(double)preRollMs hangoverMs:(double)hangoverMs decisionIntervalMs:(double)decisionIntervalMs;
+/// Current gate timing: [“preRollMs”, “hangoverMs”, “decisionIntervalMs”].
+- (NSDictionary<NSString *, NSNumber *> * _Nonnull)getSpeakerGateTiming SWIFT_WARN_UNUSED_RESULT;
 - (void)stopSpeech:(void (^ _Nullable)(BOOL))completion;
 - (void)cancelSpeech:(void (^ _Nullable)(BOOL))completion;
 - (void)destroySpeech:(void (^ _Nullable)(BOOL))completion;

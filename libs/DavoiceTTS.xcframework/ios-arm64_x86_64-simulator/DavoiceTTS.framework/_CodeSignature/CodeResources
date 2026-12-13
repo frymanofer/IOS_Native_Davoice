@@ -6,7 +6,7 @@
 	<dict>
 		<key>Headers/DavoiceTTS-Swift.h</key>
 		<data>
-		m1r9MRPr6TxXT9ouuMZS0FMjIHA=
+		nRyCtWiFrhNz4aTd6SKKA9m2ojU=
 		</data>
 		<key>Info.plist</key>
 		<data>
@@ -14,43 +14,43 @@
 		</data>
 		<key>Modules/DavoiceTTS.swiftmodule/arm64-apple-ios-simulator.abi.json</key>
 		<data>
-		65+JihC3c+khUkVmkLg3XMpymvc=
+		YKXRhnuRjHrk7B63qWRagzSKJbE=
 		</data>
 		<key>Modules/DavoiceTTS.swiftmodule/arm64-apple-ios-simulator.private.swiftinterface</key>
 		<data>
-		+IXuEYJOSPRmFY/3j7efYbRxG3g=
+		CWY/v8eHM9c6EgTr/BWkbLHRrNI=
 		</data>
 		<key>Modules/DavoiceTTS.swiftmodule/arm64-apple-ios-simulator.swiftdoc</key>
 		<data>
-		2aRFTl7g2dg4XyPQIXaHD0bLFes=
+		Z92W0+zwlzLzWLmO7JH9U1J7d4k=
 		</data>
 		<key>Modules/DavoiceTTS.swiftmodule/arm64-apple-ios-simulator.swiftinterface</key>
 		<data>
-		+IXuEYJOSPRmFY/3j7efYbRxG3g=
+		CWY/v8eHM9c6EgTr/BWkbLHRrNI=
 		</data>
 		<key>Modules/DavoiceTTS.swiftmodule/arm64-apple-ios-simulator.swiftmodule</key>
 		<data>
-		6O/9jDkmcjIOVsW4U2/ysA2k4EM=
+		RWoNDBbtYJ8hznMUytQZTgXefoQ=
 		</data>
 		<key>Modules/DavoiceTTS.swiftmodule/x86_64-apple-ios-simulator.abi.json</key>
 		<data>
-		65+JihC3c+khUkVmkLg3XMpymvc=
+		YKXRhnuRjHrk7B63qWRagzSKJbE=
 		</data>
 		<key>Modules/DavoiceTTS.swiftmodule/x86_64-apple-ios-simulator.private.swiftinterface</key>
 		<data>
-		57VN9UKovyRSSX3pL0HHf9bFXUM=
+		mR/PN1op4jWFhPXM+UXJLdVdF3c=
 		</data>
 		<key>Modules/DavoiceTTS.swiftmodule/x86_64-apple-ios-simulator.swiftdoc</key>
 		<data>
-		OlJ6nBDXTVABmlsgjg78pro9dJs=
+		lhc/U+LO9RHpgY7ZzXO/1c5ne20=
 		</data>
 		<key>Modules/DavoiceTTS.swiftmodule/x86_64-apple-ios-simulator.swiftinterface</key>
 		<data>
-		57VN9UKovyRSSX3pL0HHf9bFXUM=
+		mR/PN1op4jWFhPXM+UXJLdVdF3c=
 		</data>
 		<key>Modules/DavoiceTTS.swiftmodule/x86_64-apple-ios-simulator.swiftmodule</key>
 		<data>
-		seuR6OIO7z1Dj2NLVE36T2s91Cg=
+		0aOpkXt9n9KAgoq5Jw7iCun1OtM=
 		</data>
 		<key>Modules/module.modulemap</key>
 		<data>
@@ -63,121 +63,121 @@
 		<dict>
 			<key>hash</key>
 			<data>
-			m1r9MRPr6TxXT9ouuMZS0FMjIHA=
+			nRyCtWiFrhNz4aTd6SKKA9m2ojU=
 			</data>
 			<key>hash2</key>
 			<data>
-			xffHwizEzpvKLVAv5Xhg+4QbUb46EHIGOFo6Bo/STwg=
+			mZxxWFCkWX0ESHuT0QVrru8qbzyX/vFRaIBJ34FarYI=
 			</data>
 		</dict>
 		<key>Modules/DavoiceTTS.swiftmodule/arm64-apple-ios-simulator.abi.json</key>
 		<dict>
 			<key>hash</key>
 			<data>
-			65+JihC3c+khUkVmkLg3XMpymvc=
+			YKXRhnuRjHrk7B63qWRagzSKJbE=
 			</data>
 			<key>hash2</key>
 			<data>
-			7nunlASPryxfkSCeijDrHUZHI2P//Go+JS46PTHMCwg=
+			EXtaNqTHlr8jxUHmZMuLWA8CSfjcszyDlDnW9sV/35w=
 			</data>
 		</dict>
 		<key>Modules/DavoiceTTS.swiftmodule/arm64-apple-ios-simulator.private.swiftinterface</key>
 		<dict>
 			<key>hash</key>
 			<data>
-			+IXuEYJOSPRmFY/3j7efYbRxG3g=
+			CWY/v8eHM9c6EgTr/BWkbLHRrNI=
 			</data>
 			<key>hash2</key>
 			<data>
-			XCrArTNCQSAKpxQH+thzGtjg6nZBT8ZYTkULTDKYf38=
+			wFb189WU/xJeTamArjzmN3ohUYt2GBcKY4Cz6wCU39o=
 			</data>
 		</dict>
 		<key>Modules/DavoiceTTS.swiftmodule/arm64-apple-ios-simulator.swiftdoc</key>
 		<dict>
 			<key>hash</key>
 			<data>
-			2aRFTl7g2dg4XyPQIXaHD0bLFes=
+			Z92W0+zwlzLzWLmO7JH9U1J7d4k=
 			</data>
 			<key>hash2</key>
 			<data>
-			Y3n43cW/mVF23irtEn/xiw8WYWogAB3wdkQTs6W6Zpc=
+			j0Vyvi9wSBvYj5iL83eblL4sIXssKUOqDvBRGLLkbDk=
 			</data>
 		</dict>
 		<key>Modules/DavoiceTTS.swiftmodule/arm64-apple-ios-simulator.swiftinterface</key>
 		<dict>
 			<key>hash</key>
 			<data>
-			+IXuEYJOSPRmFY/3j7efYbRxG3g=
+			CWY/v8eHM9c6EgTr/BWkbLHRrNI=
 			</data>
 			<key>hash2</key>
 			<data>
-			XCrArTNCQSAKpxQH+thzGtjg6nZBT8ZYTkULTDKYf38=
+			wFb189WU/xJeTamArjzmN3ohUYt2GBcKY4Cz6wCU39o=
 			</data>
 		</dict>
 		<key>Modules/DavoiceTTS.swiftmodule/arm64-apple-ios-simulator.swiftmodule</key>
 		<dict>
 			<key>hash</key>
 			<data>
-			6O/9jDkmcjIOVsW4U2/ysA2k4EM=
+			RWoNDBbtYJ8hznMUytQZTgXefoQ=
 			</data>
 			<key>hash2</key>
 			<data>
-			WNpKKTVVHpGayLRRqtRuwK4Te3/gFXhv/yVgPWTWX94=
+			hKowy9ICwnxo6UAz8wKr5IS5BjI7jftijxAQBT77kzg=
 			</data>
 		</dict>
 		<key>Modules/DavoiceTTS.swiftmodule/x86_64-apple-ios-simulator.abi.json</key>
 		<dict>
 			<key>hash</key>
 			<data>
-			65+JihC3c+khUkVmkLg3XMpymvc=
+			YKXRhnuRjHrk7B63qWRagzSKJbE=
 			</data>
 			<key>hash2</key>
 			<data>
-			7nunlASPryxfkSCeijDrHUZHI2P//Go+JS46PTHMCwg=
+			EXtaNqTHlr8jxUHmZMuLWA8CSfjcszyDlDnW9sV/35w=
 			</data>
 		</dict>
 		<key>Modules/DavoiceTTS.swiftmodule/x86_64-apple-ios-simulator.private.swiftinterface</key>
 		<dict>
 			<key>hash</key>
 			<data>
-			57VN9UKovyRSSX3pL0HHf9bFXUM=
+			mR/PN1op4jWFhPXM+UXJLdVdF3c=
 			</data>
 			<key>hash2</key>
 			<data>
-			x5DM6j/FGf09G9WVtrsV+1SsPV4/BZM/yksh8ZNL0jc=
+			+XahxOSAlLtmURqvP1Pn1eCxNW6feGA9nNijGuommCw=
 			</data>
 		</dict>
 		<key>Modules/DavoiceTTS.swiftmodule/x86_64-apple-ios-simulator.swiftdoc</key>
 		<dict>
 			<key>hash</key>
 			<data>
-			OlJ6nBDXTVABmlsgjg78pro9dJs=
+			lhc/U+LO9RHpgY7ZzXO/1c5ne20=
 			</data>
 			<key>hash2</key>
 			<data>
-			78HZBCdsis4FJV0CWSG4Q2etodZvMkmNHzVJAdUb03Q=
+			fN7P38TviC51/n13ADRu8aM9Sz3xdJ64liUwc+3RLAI=
 			</data>
 		</dict>
 		<key>Modules/DavoiceTTS.swiftmodule/x86_64-apple-ios-simulator.swiftinterface</key>
 		<dict>
 			<key>hash</key>
 			<data>
-			57VN9UKovyRSSX3pL0HHf9bFXUM=
+			mR/PN1op4jWFhPXM+UXJLdVdF3c=
 			</data>
 			<key>hash2</key>
 			<data>
-			x5DM6j/FGf09G9WVtrsV+1SsPV4/BZM/yksh8ZNL0jc=
+			+XahxOSAlLtmURqvP1Pn1eCxNW6feGA9nNijGuommCw=
 			</data>
 		</dict>
 		<key>Modules/DavoiceTTS.swiftmodule/x86_64-apple-ios-simulator.swiftmodule</key>
 		<dict>
 			<key>hash</key>
 			<data>
-			seuR6OIO7z1Dj2NLVE36T2s91Cg=
+			0aOpkXt9n9KAgoq5Jw7iCun1OtM=
 			</data>
 			<key>hash2</key>
 			<data>
-			MUtLrTl9caRV3+ofO5Dxl6KtrDWWZ6T1gQm8TMUA4pc=
+			JWS+CoRb5LJe8UHggJ77D/jMbQccIK+xFMhqLTy3T8s=
 			</data>
 		</dict>
 		<key>Modules/module.modulemap</key>

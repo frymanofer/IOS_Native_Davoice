@@ -73,6 +73,21 @@ final class ConversationTests: XCTestCase {
         }
     }
 
+    // 2026-12-13: the bias list steers the recognizer toward a few misheard wake phrases ("Hey the voice", "Ei da voz") that are
+    // stripped here, so its mistakes stay in a set we handle. Every wake line at the top of each list must be stripped (as RN).
+    func testBiasListWakePhrasesAreStripped() throws {
+        for (file, request) in [("words_flattened.txt", "open the window"), ("words_flattened.pt-BR.txt", "abre a janela")] {
+            let lines = try TestSupport.asset(file).components(separatedBy: "\n")
+            let wake = Array(lines.prefix { re("(voice|voz|vóis)", ignoreCase: true).has($0) })
+            XCTAssertGreaterThanOrEqual(wake.count, 4, file)
+            for line in wake {
+                let phrase = line.lowercased().hasPrefix("hello") ? "Hello DaVoice" : "Hey DaVoice"
+                XCTAssertEqual("", dropWakePhrase(line, phrase), line)
+                XCTAssertEqual(request, dropWakePhrase("\(line) \(request)", phrase), line)
+            }
+        }
+    }
+
     func testMicrophoneLine() {
         XCTAssertEqual("Say “Hey Coach” before each request", conversationHint(.asleep, "Hey Coach", true))
         XCTAssertEqual("Say “Hey Coach” or tap to talk", conversationHint(.asleep, "Hey Coach", false))

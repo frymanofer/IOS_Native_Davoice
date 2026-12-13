@@ -68,8 +68,8 @@ enum SpeechComposer {
                "Tudo certo, já cuidei disso para você.", "Feito, já está tudo certinho agora."],
     ]
 
-    /// What the car says while a request takes a moment.
-    private static let acks = ["en": ["Checking this, a moment please.", "Let me check, one moment.", "One moment, please."],
+    /// What the car says while a request takes a moment. English kept short (2026-12-13 user: the filler was too long; as the RN app).
+    private static let acks = ["en": ["Checking this.", "A moment, please.", "Let me check.", "Give me a second."],
                                "pt": ["Estou verificando, só um instante, por favor.", "Um momento, por favor, estou verificando.", "Estou conferindo, só um momento, por favor."]]
 
     /// The model's own clarifying question, said clearly (2026-11-28 tester, I159; same as the RN app's spokenModelQuestion): for "Set the
@@ -268,7 +268,7 @@ enum SpeechComposer {
         return out
     }
 
-    /// One action that ran, said with a warm opener (none when the car already said "Checking this, a moment please.") and, every other time, its closing line.
+    /// One action that ran, said with a warm opener (none when the car already said "Checking this." or another filler) and, every other time, its closing line.
     private static func friendlyOne(_ a: CarTurnAction, _ lang: String, _ acked: Bool, _ driving: Bool) -> String {
         // ONE friendly phrase (2026-11-25: opener + sentence + closing line made every reply long): every other time the closing line
         // when there is one, else a warm opener

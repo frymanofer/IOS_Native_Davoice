@@ -398,6 +398,24 @@ SWIFT_CLASS("_TtC16KeyWordDetection17KeyWordsDetection")
 - (BOOL)removeSpeakerWithId:(NSString * _Nonnull)id;
 /// Ids of the enrolled speakers, in insertion order.
 - (NSArray<NSString *> * _Nonnull)getSpeakerIds SWIFT_WARN_UNUSED_RESULT;
+/// Speaker-verification gate timing, in milliseconds. Can be called any time, also
+/// while listening; kept until this instance is destroyed. A negative value leaves
+/// that setting unchanged.
+/// <ul>
+///   <li>
+///     preRollMs: audio from before the gate opened that is replayed into the wake word
+///     model when it opens (rounded up to whole 80 ms frames).
+///   </li>
+///   <li>
+///     hangoverMs: how long the gate stays open after the last matching decision.
+///   </li>
+///   <li>
+///     decisionIntervalMs: minimum time between speaker checks (0 = every 80 ms frame).
+///   </li>
+/// </ul>
+- (void)setSpeakerGateTimingWithPreRollMs:(double)preRollMs hangoverMs:(double)hangoverMs decisionIntervalMs:(double)decisionIntervalMs;
+/// Current gate timing: [“preRollMs”, “hangoverMs”, “decisionIntervalMs”].
+- (NSDictionary<NSString *, NSNumber *> * _Nonnull)getSpeakerGateTiming SWIFT_WARN_UNUSED_RESULT;
 - (BOOL)startListeningWithNoExternalActivation:(BOOL)noExternalActivation duckOthers:(BOOL)duckOthers mixWithOthers:(BOOL)mixWithOthers defaultToSpeaker:(BOOL)defaultToSpeaker SWIFT_WARN_UNUSED_RESULT;
 - (BOOL)startListeningWithSpeakerVerificationEnrollmentJsonOrPath:(NSString * _Nullable)speakerVerificationEnrollmentJsonOrPath noExternalActivation:(BOOL)noExternalActivation duckOthers:(BOOL)duckOthers mixWithOthers:(BOOL)mixWithOthers defaultToSpeaker:(BOOL)defaultToSpeaker SWIFT_WARN_UNUSED_RESULT;
 /// Starts listening with an array of speakers, replacing the current set.
@@ -895,6 +913,24 @@ SWIFT_CLASS("_TtC16KeyWordDetection17KeyWordsDetection")
 - (BOOL)removeSpeakerWithId:(NSString * _Nonnull)id;
 /// Ids of the enrolled speakers, in insertion order.
 - (NSArray<NSString *> * _Nonnull)getSpeakerIds SWIFT_WARN_UNUSED_RESULT;
+/// Speaker-verification gate timing, in milliseconds. Can be called any time, also
+/// while listening; kept until this instance is destroyed. A negative value leaves
+/// that setting unchanged.
+/// <ul>
+///   <li>
+///     preRollMs: audio from before the gate opened that is replayed into the wake word
+///     model when it opens (rounded up to whole 80 ms frames).
+///   </li>
+///   <li>
+///     hangoverMs: how long the gate stays open after the last matching decision.
+///   </li>
+///   <li>
+///     decisionIntervalMs: minimum time between speaker checks (0 = every 80 ms frame).
+///   </li>
+/// </ul>
+- (void)setSpeakerGateTimingWithPreRollMs:(double)preRollMs hangoverMs:(double)hangoverMs decisionIntervalMs:(double)decisionIntervalMs;
+/// Current gate timing: [“preRollMs”, “hangoverMs”, “decisionIntervalMs”].
+- (NSDictionary<NSString *, NSNumber *> * _Nonnull)getSpeakerGateTiming SWIFT_WARN_UNUSED_RESULT;
 - (BOOL)startListeningWithNoExternalActivation:(BOOL)noExternalActivation duckOthers:(BOOL)duckOthers mixWithOthers:(BOOL)mixWithOthers defaultToSpeaker:(BOOL)defaultToSpeaker SWIFT_WARN_UNUSED_RESULT;
 - (BOOL)startListeningWithSpeakerVerificationEnrollmentJsonOrPath:(NSString * _Nullable)speakerVerificationEnrollmentJsonOrPath noExternalActivation:(BOOL)noExternalActivation duckOthers:(BOOL)duckOthers mixWithOthers:(BOOL)mixWithOthers defaultToSpeaker:(BOOL)defaultToSpeaker SWIFT_WARN_UNUSED_RESULT;
 /// Starts listening with an array of speakers, replacing the current set.

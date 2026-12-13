@@ -7,9 +7,28 @@ final class SharedFixturesTests: XCTestCase {
 
     func testFixturesAreTheReactNativeAppsCopies() throws {
         for name in ["follow_up.json", "state_answers.json", "car_dialogs.json", "media_query.json", "spoken_say.json", "basic_hints.json",
-                     "conversation_flow.json", "conversation_barge_in.json", "conversation_wake_phrase.json", "model_questions.json"] {
+                     "conversation_flow.json", "conversation_barge_in.json", "conversation_wake_phrase.json", "model_questions.json",
+                     "carry_over.json", "volume_direction.json"] {
             guard let rn = TestSupport.rnFixture(name) else { continue }
             XCTAssertEqual(rn, try TestSupport.fixtureText(name), name)
+        }
+    }
+
+    // The already-sent sentence at the front of the recognizer's next results (Conversation/CarryOver.swift; RN carryOver.test.ts).
+    func testCarryOverCut() throws {
+        for c in asList(try TestSupport.fixture("carry_over.json")).map({ asObj($0) }) {
+            XCTAssertEqual(c["expect"]?.string, CarryOver.cutCarriedOver(str(c["text"]), str(c["sent"])), "\"\(str(c["text"]))\" after \"\(str(c["sent"]))\"")
+        }
+        CarryOver.noteSentSpeech("Open the driver window")
+        XCTAssertEqual("", CarryOver.withoutCarriedOver("Open the driver window"))
+        XCTAssertEqual("Close the sunroof", CarryOver.withoutCarriedOver("Close the sunroof"))
+        XCTAssertEqual("Open the driver window", CarryOver.withoutCarriedOver("Open the driver window")) // a new session: all new
+    }
+
+    // Which way the driver wants the volume (Car/VolumeWords.swift; RN volumeWords.test.ts).
+    func testVolumeDirection() throws {
+        for c in asList(try TestSupport.fixture("volume_direction.json")).map({ asObj($0) }) {
+            XCTAssertEqual(c["expect"]?.string, VolumeWords.volumeDirection(str(c["user"])), "\"\(str(c["user"]))\"")
         }
     }
 

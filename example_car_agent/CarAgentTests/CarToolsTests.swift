@@ -249,4 +249,38 @@ final class CarToolsTests: XCTestCase {
         XCTAssertEqual("Desliguei o aquecimento do volante para você.", run24("set_steering_wheel_heater", ["on": false]))
         XCTAssertFalse(Car.state.wheelHeater)
     }
+
+    func testASeatHeatsOrCoolsNotBoth() {
+        _ = say("set_seat_climate", ["seat": "driver", "feature": "ventilation", "level": "high"])
+        _ = say("set_seat_climate", ["seat": "driver", "feature": "heater", "level": "low"])
+        XCTAssertEqual("low", Car.state.seatHeater["driver"])
+        XCTAssertEqual("off", Car.state.seatVentilation["driver"])
+        _ = say("set_seat_climate", ["seat": "driver", "feature": "ventilation", "level": "medium"])
+        XCTAssertEqual("off", Car.state.seatHeater["driver"])
+        XCTAssertEqual("medium", Car.state.seatVentilation["driver"])
+        _ = say("set_seat_climate", ["seat": "passenger", "feature": "heater", "level": "high"])
+        _ = say("set_seat_climate", ["seat": "driver", "feature": "heater", "level": "off"])
+        XCTAssertEqual("medium", Car.state.seatVentilation["driver"])
+        XCTAssertEqual("high", Car.state.seatHeater["passenger"])
+    }
+
+    func testVolumeUpOrDownFollowsTheDriversWords() {
+        CarTools.noteUserText("The volume is too high...")
+        XCTAssertEqual("I turned the volume down to 9.", say("set_volume", ["action": "up"]))
+        CarTools.noteUserText("I can't hear it")
+        XCTAssertEqual("I turned the volume up to 12.", say("set_volume", ["action": "down"]))
+        CarTools.noteUserText("Change the volume")
+        XCTAssertEqual("I turned the volume up to 15.", say("set_volume", ["action": "up"]))
+        CarTools.noteUserText("O volume está muito alto")
+        XCTAssertEqual("I turned the volume down to 10.", say("set_volume", ["action": "up", "change": 5]))
+        CarTools.noteUserText("")
+    }
+
+    func testACommandEndingInAQuestionMarkIsStillARequest() {
+        for u in ["Lock the car", "Close the windows", "Open the sunroof", "Can you lock the car?", "Open the driver window?", "Lock the car?",
+                  "Turn on the heated seats?", "Tranca o carro", "Fecha os vidros", "Abre o teto solar"] {
+            let lang = re("^[A-Z][a-z]+ (o|os|a|as) ").has(u) ? "pt-BR" : "en"
+            XCTAssertNil(StateAnswers.answer(u, lang, Car.state), u)
+        }
+    }
 }

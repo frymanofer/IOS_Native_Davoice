@@ -345,23 +345,67 @@ func conversationHint(_ phase: ConversationPhase, _ wakePhrase: String, _ wakeWo
 func conversationTapEnabled(_ phase: ConversationPhase) -> Bool { phase == .asleep || phase == .busy }
 
 /// How speech recognition also writes each wake-phrase word, as word sequences (on the phone: "Hey couch", "A coach", "Hey the voice",
-/// "Hey da voice", "Hello voice").
+/// "Hey da voice", "Hello voice"). A form word starting with "~" is a pattern for one word; the form word "." is a pause (see formAt).
+/// As the React Native car agent's src/conversation/wakePhrase.ts (same forms, same fixture).
 private let soundsLike: [String: [[String]]] = [
-    "hey": [["hey"], ["hi"], ["hay"], ["hei"], ["a"], ["okay"], ["ok"]],
+    // Android STT on the pre-fetched "Hey" (2026-12-08 S20: "Hate the voice. Can you open the doors?", "Hide the voice", "Take the voice").
+    // These count only in front of the next word of the phrase ("Hate the voice ..."), never alone ("Hide the car" stays).
+    // 2026-12-10 S20 ("They divorce purple banana ..."): "they" too, only in front of a DaVoice form.
+    "hey": [["hey"], ["hi"], ["hay"], ["hei"], ["a"], ["okay"], ["ok"], ["hate"], ["hide"], ["high"], ["heat"], ["hit"], ["he"], ["take"], ["they"],
+            // Portuguese STT (pt-BR) on "Hey": "Ei", "Oi", "Rei", "Eu", "E", "É" (only "ei" / "oi" also count alone).
+            ["ei"], ["oi"], ["rei"], ["eu"], ["e"], ["é"]],
     "hello": [["hello"], ["hallo"], ["hullo"], ["hola"], ["allo"], ["hey"], ["hi"]],
     "coach": [["coach"], ["couch"], ["koch"], ["coachs"], ["coaches"]],
     "davoice": [
         ["davoice"], ["da", "voice"], ["the", "voice"], ["de", "voice"], ["devoice"], ["divoice"], ["dvoice"], ["d", "voice"], ["davoices"],
         ["the", "voices"], ["voice"], ["voices"], ["davos"], ["davis"],
+        // Android STT on the pre-fetched wake word (2026-12-08 S20: "Boys, can you open all the doors please?"). Not "you": a request
+        // can start with it.
+        ["boys"], ["boy"],
+        // 2026-12-09 S20 (Flutter, 1 s pre-fetch): "Hey Dawn, Voice open ...", "Hey Dar, Voice open ...", "Hey, dog boys set the fan.",
+        // "Hey, John boys close the trunk?": any short word starting with "d" or "j" before "voice" (or "boys"), not do / did / does /
+        // don't / just.
+        ["~^(d(?!o$|id$|oes$|ont$)|j(?!ust$))[a-z]{0,3}$", "~^(voice|voices|boys|boy|voz|vois|vóis)$"],
+        // 2026-12-10 S20 (car agent, wake phrase heard alone, then the request): "Hey device, heat the driver's seat", "They divorce
+        // ...", "Age of voice. Set the volume ...", "Change your voice. Heat the driver's seat ...". "Change your voice" only first in
+        // the transcript and with a pause after it (the "." form word): "Change your voice to Kate" and "Hey DaVoice, change your
+        // voice." stay requests.
+        ["device"], ["divorce"], ["age", "of", "voice"], ["change", "your", "voice", "."],
+        // 2026-12-13 S20: "Have a voice" (pause after it, first only, like "Change your voice").
+        ["have", "a", "voice", "."],
+        // Portuguese STT (pt-BR) on "DaVoice" (2026-12-13, expected spellings, not yet seen on a phone): "Ei da voz", "Rei da voz",
+        // "Hey, dá voz", "Ei devóis", "Hey Davi". Not "voz" alone: "Voz mais alta" can be a request.
+        ["da", "voz"], ["de", "voz"], ["dá", "voz"], ["di", "voz"], ["davoz"], ["devoz"],
+        ["da", "vóis"], ["de", "vóis"], ["dá", "vóis"], ["davóis"], ["devóis"], ["davois"], ["devois"], ["davi"],
     ],
 ]
 
 /// A first word that counts alone ("Hey, open the window"); "a" or "ok" only count in front of the next word of the phrase.
-private let aloneWords = ["hey": ["hey", "hi", "hay", "hei"], "hello": ["hello", "hallo", "hullo"]]
+private let aloneWords = ["hey": ["hey", "hi", "hay", "hei", "ei", "oi"], "hello": ["hello", "hallo", "hullo"]]
 
 private func wakeNorm(_ w: String) -> String { re("[^\\p{L}\\p{N}]+").replace(w.lowercased(), with: "") }
 private func forms(_ phraseWord: String) -> [[String]] { soundsLike[phraseWord] ?? [[phraseWord]] }
 private func aloneWord(_ word: String, _ phraseWord: String) -> Bool { (aloneWords[phraseWord] ?? [phraseWord]).contains(wakeNorm(word)) }
+/// A transcript word against a form word: the same word, or "~pattern" (a regular expression for the whole word).
+private func fits(_ word: String?, _ formWord: String) -> Bool {
+    guard let word else { return false }
+    return formWord.hasPrefix("~") ? re(String(formWord.dropFirst())).has(word) : word == formWord
+}
+
+/// How many words a form takes at words[at...], or -1. The form word "." takes none: a pause (, . ! ? ; :) must follow the word before.
+private func formAt(_ words: [String], _ pauses: [Bool], _ at: Int, _ form: [String], _ first: Bool) -> Int {
+    if !first && form.contains(".") { return -1 }
+    var n = 0
+    for f in form {
+        if f == "." {
+            if n == 0 || !pauses[at + n - 1] { return -1 }
+        } else {
+            if !fits(at + n < words.count ? words[at + n] : nil, f) { return -1 }
+            n += 1
+        }
+    }
+    return n
+}
 
 /// The transcript without the wake phrase that leads it, so the model never gets it: "Hey DaVoice, open the window" -> "open the
 /// window". Also part of the phrase ("DaVoice, lock the car", "The voice, lock the car", "Hey, open the window"), the way recognition
@@ -374,10 +418,12 @@ func dropWakePhrase(_ text: String, _ wakePhrase: String) -> String {
     if words.isEmpty { return "" }
     if phrase.isEmpty { return text.trimmed }
     let normalized = words.map { wakeNorm($0.value) }
+    // a pause after each word: "," "." "!" "?" ";" ":" (or the end of the text)
+    let pauses = words.map { re("^\\s*([,.!?;:]|$)").has(String(text[$0.range.upperBound...])) }
     var at = 0 // words consumed
     var round = 0
     while round < 3 && at < words.count {
-        let taken = leadingPhrase(Array(normalized[at...]), phrase)
+        let taken = leadingPhrase(Array(normalized[at...]), Array(pauses[at...]), phrase, at == 0)
         if taken == 0 { break }
         at += taken
         round += 1
@@ -388,20 +434,20 @@ func dropWakePhrase(_ text: String, _ wakePhrase: String) -> String {
 }
 
 /// How many words phrase[from...] takes at the start of words (each phrase word in one of its forms), or -1. Longest first.
-private func matchFrom(_ words: [String], _ phrase: [String], _ from: Int, _ at: Int = 0) -> Int {
+private func matchFrom(_ words: [String], _ pauses: [Bool], _ phrase: [String], _ first: Bool, _ from: Int, _ at: Int = 0) -> Int {
     if from == phrase.count { return at }
     var best = -1
     for form in forms(phrase[from]) {
-        let fits = at + form.count <= words.count && form.indices.allSatisfy { words[at + $0] == form[$0] }
-        if fits { best = max(best, matchFrom(words, phrase, from + 1, at + form.count)) }
+        let n = formAt(words, pauses, at, form, first && at == 0)
+        if n > 0 { best = max(best, matchFrom(words, pauses, phrase, first, from + 1, at + n)) }
     }
     return best
 }
 
 /// How many leading words are the wake phrase: all of it, its end ("davoice", "the voice"), or its first word alone ("hey").
-private func leadingPhrase(_ words: [String], _ phrase: [String]) -> Int {
+private func leadingPhrase(_ words: [String], _ pauses: [Bool], _ phrase: [String], _ first: Bool) -> Int {
     for start in phrase.indices {
-        let taken = matchFrom(words, phrase, start)
+        let taken = matchFrom(words, pauses, phrase, first, start)
         if taken > 0 { return taken }
     }
     if phrase.count > 1 && aloneWord(words[0], phrase[0]) { return 1 }

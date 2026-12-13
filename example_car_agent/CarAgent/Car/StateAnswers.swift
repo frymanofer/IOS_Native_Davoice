@@ -41,10 +41,14 @@ enum StateAnswers {
     /// Polite requests are requests ("Can you open the window?"): not questions about the state.
     private static let EN_REQUEST = "^(?:can|could|would|will) you (?!check|tell me|see)|^would you mind|^please\\b"
 
+    /// A command starts with its verb; Android's recognizer often ends one with "?" ("Open the driver window?", 2026-12-09 S20): still a
+    /// request, not a question about the state.
+    private static let EN_COMMAND = "^(?:open|close|shut|lock|unlock|turn|switch|set|put|make|raise|lower|roll|start|stop|play|pause|leave|keep|crack|heat|cool|warm|increase|decrease|activate|deactivate|enable|disable|navigate|take me|drive|mute|unmute|skip)\\b"
+
     private static func isQuestion(_ raw: String, _ f: String, _ lang: String) -> Bool {
         let t = re(FILLER).replaceFirst(f, with: "")
         let endsQ = re("\\?\\s*$").has(raw)
-        if lang == "en" { return !has(t, EN_REQUEST) && (has(t, EN_Q) || endsQ) }
+        if lang == "en" { return !has(t, EN_REQUEST) && (has(t, EN_Q) || (endsQ && !has(t, EN_COMMAND))) }
         return has(t, PT_Q) || (endsQ &&
             !has(t, "^(?:abre|fecha|tranca|destranca|liga|desliga|deixa|coloca|poe|bota|aumenta|abaixa|esquenta|refresca|pode|voce pode|vc pode|da pra)\\b"))
     }

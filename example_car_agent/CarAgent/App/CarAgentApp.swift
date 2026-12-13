@@ -437,7 +437,8 @@ final class CarAgentApp: ObservableObject {
     /// a result, then as partials. A new text replaces the transcript (no merging), and only a result restarts the end-of-speech timer.
     private func onSpeech(_ text: String, _ speakerIds: [String], _ speakerId: String?, final: Bool) {
         CurrentSpeaker.noteResult(speakerIds, speakerId)
-        let current = text.trimmed
+        // without the already-sent request the recognizer may still carry at its front (Conversation/CarryOver.swift)
+        let current = CarryOver.withoutCarriedOver(text).trimmed
         if stage != .car || current.isEmpty { return }
         // asleep (waiting for the wake word or a tap): nothing heard counts, even if the recognizer was still open
         if conversation.phase == .asleep { return }
@@ -463,7 +464,10 @@ final class CarAgentApp: ObservableObject {
             try? await Task.sleep(nanoseconds: UInt64(wait) * 1_000_000)
             if Task.isCancelled { return }
             let t = lastTranscript.trimmed
-            if !t.isEmpty && !inFlight { await answer(t) }
+            if !t.isEmpty && !inFlight {
+                CarryOver.noteSentSpeech(t)
+                await answer(t)
+            }
         }
     }
 
@@ -585,7 +589,7 @@ final class CarAgentApp: ObservableObject {
         if agentText != userText { log.info("[CAR] \"\(userText, privacy: .public)\" -> agent: \"\(agentText, privacy: .public)\"") }
         CarTools.noteUserText(agentText)
         SpeechComposer.beginCarTurn()
-        // a request that takes a moment gets a short "Checking this, a moment please." so the driver is not left in silence
+        // a request that takes a moment gets a short filler ("Checking this.", "Give me a second.") so the driver is not left in silence
         let ack = Task {
             try? await Task.sleep(nanoseconds: Self.carAckAfter)
             if Task.isCancelled || epoch != speechEpoch || st.spoke || !st.held.trimmed.isEmpty { return }
